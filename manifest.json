@@ -21,5 +21,12 @@
       "type": "image/webp",
       "purpose": "any"
     }
+  ],
+  "id": "./",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://star-0122.github.io/a-studio/manifest.json"
+    }
   ]
 }
