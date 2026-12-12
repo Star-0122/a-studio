@@ -19,6 +19,8 @@
 .install-help{display:none;text-align:left;background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:12px;color:var(--ink)}
 .install-help.is-visible{display:block}
 .install-help ol{padding-left:20px;margin:7px 0 0}
+.install-never{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:17px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);cursor:pointer}
+.install-never input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
 @keyframes install-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.install-dialog{animation:none}}
 </style></head><body>
@@ -38,6 +40,7 @@
       <button type="button" id="install-yes">ホーム画面に追加する</button>
       <button type="button" class="secondary" id="install-no">今回はしない</button>
     </div>
+    <label class="install-never"><input type="checkbox" id="install-never"> <span>この画面を表示しない</span></label>
   </div>
 </div>
 <header><div class="wrap nav"><a class="brand" href="#top"><img src="assets/a-studio-logo.webp" alt="Aスタジオ"><span>Aスタジオ<small>あの日の笑顔を、いつまでも。</small></span></a><button class="menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-menu"><span></span><span></span></button><nav class="links" id="site-menu" aria-label="メインメニュー"><a href="#news">お知らせ</a><a href="#movies">動画</a><a href="#album">写真</a><a href="#about">Aスタジオについて</a><a href="#contact">お問い合わせ</a></nav></div></header>
@@ -61,24 +64,24 @@
 const installOverlay=document.querySelector('#install-choice');
 const installYes=document.querySelector('#install-yes');
 const installNo=document.querySelector('#install-no');
+const installNever=document.querySelector('#install-never');
 const installHelp=document.querySelector('#install-help');
 const installSteps=document.querySelector('#install-steps');
-const installKey='aStudioHomeScreenChoice';
+const installKey='aStudioHomeScreenChoiceV2';
 let deferredInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event});
 function closeInstallChoice(){installOverlay.classList.remove('is-visible')}
-function rememberInstallChoice(choice){try{localStorage.setItem(installKey,choice)}catch(error){}closeInstallChoice()}
+function rememberInstallChoice(){if(installNever.checked){try{localStorage.setItem(installKey,'hidden')}catch(error){}}closeInstallChoice()}
 window.setTimeout(()=>{let chosen=false;try{chosen=!!localStorage.getItem(installKey)}catch(error){}if(!chosen&&!window.matchMedia('(display-mode: standalone)').matches){installOverlay.classList.add('is-visible')}},1500);
-installNo.addEventListener('click',()=>rememberInstallChoice('no'));
+installNo.addEventListener('click',rememberInstallChoice);
 installYes.addEventListener('click',async()=>{
   if(deferredInstallPrompt){
     deferredInstallPrompt.prompt();
     try{await deferredInstallPrompt.userChoice}catch(error){}
     deferredInstallPrompt=null;
-    rememberInstallChoice('yes');
+    rememberInstallChoice();
     return;
   }
-  try{localStorage.setItem(installKey,'yes')}catch(error){}
   installHelp.classList.add('is-visible');
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
     installSteps.innerHTML='<li>画面下部（または上部）の共有ボタンをタップします。</li><li>「ホーム画面に追加」を選びます。</li><li>右上の「追加」をタップします。</li>';
