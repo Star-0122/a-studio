@@ -72,9 +72,11 @@ let deferredInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event});
 function closeInstallChoice(){installOverlay.classList.remove('is-visible')}
 function rememberInstallChoice(){if(installNever.checked){try{localStorage.setItem(installKey,'hidden')}catch(error){}}closeInstallChoice()}
+const installedMarker='aStudioPwaInstalledV1';
 function isAppInstalled(){const modes=['standalone','minimal-ui','fullscreen','window-controls-overlay'];const displayMode=modes.some(mode=>window.matchMedia&&window.matchMedia('(display-mode: '+mode+')').matches);const iosStandalone=navigator.standalone===true;return !!(displayMode||iosStandalone)}
-async function shouldShowInstallPrompt(){if(isAppInstalled())return false;if(navigator.getInstalledRelatedApps){try{const apps=await navigator.getInstalledRelatedApps();if(apps&&apps.length)return false}catch(error){}}try{if(localStorage.getItem(installKey)==='hidden')return false}catch(error){}return true}
-window.addEventListener('appinstalled',()=>{try{localStorage.setItem(installKey,'hidden')}catch(error){}closeInstallChoice()});
+function markAsInstalled(){try{localStorage.setItem(installedMarker,'1');localStorage.setItem(installKey,'hidden')}catch(error){}}
+async function shouldShowInstallPrompt(){if(isAppInstalled()){markAsInstalled();return false}try{if(localStorage.getItem(installedMarker)==='1'||localStorage.getItem(installKey)==='hidden')return false}catch(error){}if(navigator.getInstalledRelatedApps){try{const apps=await navigator.getInstalledRelatedApps();if(Array.isArray(apps)&&apps.length){markAsInstalled();return false}}catch(error){}}return true}
+window.addEventListener('appinstalled',()=>{markAsInstalled();closeInstallChoice()});
 window.setTimeout(async()=>{if(await shouldShowInstallPrompt())installOverlay.classList.add('is-visible')},1500);
 installNo.addEventListener('click',rememberInstallChoice);
 installYes.addEventListener('click',async()=>{
