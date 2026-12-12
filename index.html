@@ -72,7 +72,8 @@ let deferredInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event});
 function closeInstallChoice(){installOverlay.classList.remove('is-visible')}
 function rememberInstallChoice(){if(installNever.checked){try{localStorage.setItem(installKey,'hidden')}catch(error){}}closeInstallChoice()}
-window.setTimeout(()=>{let chosen=false;try{chosen=!!localStorage.getItem(installKey)}catch(error){}if(!chosen&&!window.matchMedia('(display-mode: standalone)').matches){installOverlay.classList.add('is-visible')}},1500);
+function isAppInstalled(){const displayMode=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;const iosStandalone=navigator.standalone===true;return !!(displayMode||iosStandalone)}
+window.setTimeout(()=>{let chosen=false;try{chosen=!!localStorage.getItem(installKey)}catch(error){}if(!chosen&&!isAppInstalled()){installOverlay.classList.add('is-visible')}},1500);
 installNo.addEventListener('click',rememberInstallChoice);
 installYes.addEventListener('click',async()=>{
   if(deferredInstallPrompt){
