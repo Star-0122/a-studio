@@ -1,4 +1,4 @@
-const CACHE_NAME = "a-studio-shell-v2";
+const CACHE_NAME = "a-studio-shell-v3";
 const OWN_CACHE_PREFIX = "a-studio-";
 const APP_SHELL = [
   "./",
@@ -9,10 +9,22 @@ const APP_SHELL = [
   "./assets/apple-touch-icon.png"
 ];
 
+const THUMBNAILS = [
+  "./2025 夏休み サムネ.png",
+  "./2026 夏休み サムネ.png",
+  "./2026 お正月 サムネ.png",
+  "./淡路旅行 サムネ.jpg",
+  "./じいじばあばの古希お祝い サムネ.JPG",
+  "./みのるん 卒業お祝い動画 サムネ.png"
+];
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(async cache => {
+        await cache.addAll(APP_SHELL);
+        await Promise.allSettled(THUMBNAILS.map(url => cache.add(url)));
+      })
       .then(() => self.skipWaiting())
   );
 });
