@@ -1,4 +1,4 @@
-const CACHE_NAME = "a-studio-shell-v4";
+const CACHE_NAME = "a-studio-shell-v5";
 const OWN_CACHE_PREFIX = "a-studio-";
 const APP_SHELL = [
   "./",
@@ -10,6 +10,8 @@ const APP_SHELL = [
   "./assets/apple-touch-icon.png"
 ];
 
+// 百寿のサムネイルはインストール時に保存し、最初からオフラインでも表示できるようにする。
+// ほかのサムネイルは表示されたときだけ保存して、キャッシュ容量を抑える。
 const THUMBNAILS = [
   "./2025 夏休み サムネ.png",
   "./2026 夏休み サムネ.png",
@@ -19,16 +21,37 @@ const THUMBNAILS = [
   "./みのるん 卒業お祝い動画 サムネ.png",
   "./祝・百寿 サムネ.png"
 ];
+const OFFLINE_PRIORITY_THUMBNAILS = [
+  "./祝・百寿 サムネ.png"
+];
+const MAX_CACHED_THUMBNAILS = 8;
+
+function isThumbnailRequest(url) {
+  return THUMBNAILS.some(path => new URL(path, self.location.href).href === url.href);
+}
+
+async function trimThumbnailCache(cache) {
+  const thumbnailUrls = new Set(
+    THUMBNAILS.map(path => new URL(path, self.location.href).href)
+  );
+  const cachedRequests = (await cache.keys()).filter(request =>
+    thumbnailUrls.has(request.url)
+  );
+  const excess = cachedRequests.length - MAX_CACHED_THUMBNAILS;
+  if (excess > 0) {
+    await Promise.all(cachedRequests.slice(0, excess).map(request => cache.delete(request)));
+  }
+}
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(async cache => {
-        await cache.addAll(APP_SHELL);
-        await Promise.allSettled(THUMBNAILS.map(url => cache.add(url)));
-      })
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    await Promise.allSettled(
+      OFFLINE_PRIORITY_THUMBNAILS.map(path => cache.add(path))
+    );
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
@@ -51,19 +74,36 @@ self.addEventListener("fetch", event => {
   if (requestUrl.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    if (isThumbnailRequest(requestUrl)) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          await cache.put(request, response.clone());
+          await trimThumbnailCache(cache);
+        }
+        return response;
+      } catch (error) {
+        return Response.error();
+      }
+    }
+
     try {
       const response = await fetch(request);
       if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
       return response;
     } catch (error) {
-      const cached = await caches.match(request);
+      const cached = await cache.match(request);
       if (cached) return cached;
 
       if (request.mode === "navigate") {
-        const fallback = await caches.match("./index.html");
+        const fallback = await cache.match("./index.html");
         if (fallback) return fallback;
       }
 
