@@ -5,6 +5,7 @@ const APP_SHELL = [
   "./index.html",
   "./details.html",
   "./manifest.json",
+  "./maintenance.js",
   "./assets/a-studio-logo.webp",
   "./assets/apple-touch-icon.png"
 ];
