@@ -16,7 +16,8 @@ const THUMBNAILS = [
   "./2026 お正月 サムネ.png",
   "./淡路旅行 サムネ.webp",
   "./じいじばあばの古希お祝い サムネ.webp",
-  "./みのるん 卒業お祝い動画 サムネ.png"
+  "./みのるん 卒業お祝い動画 サムネ.png",
+  "./祝・百寿 サムネ.png"
 ];
 
 self.addEventListener("install", event => {
