@@ -1,7 +1,7 @@
 (() => {
   const PASSWORD = "Ast-365";
   const START_AT = new Date("2026-12-14T08:00:00+09:00").getTime();
-  const END_AT = new Date("2026-12-16T20:00:00+09:00").getTime();
+  const END_AT = new Date("2026-12-14T20:00:00+09:00").getTime();
   const AUTH_KEY = "aStudioMaintenanceAuthorizedV1";
   const TEST_KEY = "aStudioMaintenanceTestV1";
   const params = new URLSearchParams(location.search);
