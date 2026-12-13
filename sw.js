@@ -24,22 +24,27 @@ const THUMBNAILS = [
 const OFFLINE_PRIORITY_THUMBNAILS = [
   "./祝・百寿 サムネ.png"
 ];
-const MAX_CACHED_THUMBNAILS = 8;
+const MAX_CACHED_REGULAR_THUMBNAILS = 3;
 
 function isThumbnailRequest(url) {
   return THUMBNAILS.some(path => new URL(path, self.location.href).href === url.href);
 }
 
 async function trimThumbnailCache(cache) {
+  const priorityUrls = new Set(
+    OFFLINE_PRIORITY_THUMBNAILS.map(path => new URL(path, self.location.href).href)
+  );
   const thumbnailUrls = new Set(
     THUMBNAILS.map(path => new URL(path, self.location.href).href)
   );
-  const cachedRequests = (await cache.keys()).filter(request =>
-    thumbnailUrls.has(request.url)
+  const regularCachedRequests = (await cache.keys()).filter(request =>
+    thumbnailUrls.has(request.url) && !priorityUrls.has(request.url)
   );
-  const excess = cachedRequests.length - MAX_CACHED_THUMBNAILS;
+  const excess = regularCachedRequests.length - MAX_CACHED_REGULAR_THUMBNAILS;
   if (excess > 0) {
-    await Promise.all(cachedRequests.slice(0, excess).map(request => cache.delete(request)));
+    await Promise.all(
+      regularCachedRequests.slice(0, excess).map(request => cache.delete(request))
+    );
   }
 }
 
