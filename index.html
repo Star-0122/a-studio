@@ -23,8 +23,36 @@
 .install-never input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
 @keyframes install-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.install-dialog{animation:none}}
+
+/* 年末年始のお問い合わせ休止・全画面案内 */
+.holiday-overlay{position:fixed;inset:0;z-index:1300;display:none;place-items:center;padding:24px;background:rgba(48,42,36,.78);backdrop-filter:blur(8px)}
+.holiday-overlay.is-visible{display:grid}
+.holiday-dialog{width:min(760px,100%);max-height:min(90vh,760px);overflow:auto;background:var(--paper);border:1px solid #e5ddd1;border-radius:28px;padding:clamp(28px,6vw,58px);text-align:center;box-shadow:0 28px 90px #17120d55;animation:holiday-in .35s ease both}
+.holiday-kicker{font-size:11px;letter-spacing:.2em;color:var(--blue);font-weight:700}
+.holiday-dialog h2{font:500 clamp(28px,5vw,42px)/1.45 "Yu Mincho",serif;margin:18px 0 14px}
+.holiday-date{display:inline-block;margin:5px 0 18px;padding:8px 18px;border-radius:99px;background:var(--soft);font-size:13px;color:var(--ink)}
+.holiday-dialog p{max-width:560px;margin:0 auto 12px;color:var(--muted);font-size:14px;line-height:2}
+.holiday-dialog .holiday-note{font-size:12px;margin-top:16px}
+.holiday-confirm{margin-top:25px;min-width:190px;border:0;border-radius:99px;padding:14px 28px;background:var(--ink);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+@keyframes holiday-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.holiday-overlay{padding:14px}.holiday-dialog{border-radius:22px;padding:32px 22px}.holiday-dialog p{font-size:13px}.holiday-confirm{width:100%}}
+@media(prefers-reduced-motion:reduce){.holiday-dialog{animation:none}}
 </style></head><body>
 <div class="splash" id="splash" role="status" aria-label="Aスタジオ 起動中"><div class="splash-inner"><img class="splash-logo" src="assets/a-studio-logo.webp" alt="Aスタジオ"><div class="splash-name">Aスタジオ</div><div class="splash-tagline">あの日の笑顔を、いつまでも。</div><div class="splash-loader" aria-hidden="true"></div></div></div>
+
+
+<div class="holiday-overlay" id="holiday-notice" role="dialog" aria-modal="true" aria-labelledby="holiday-title" aria-describedby="holiday-description">
+  <div class="holiday-dialog">
+    <div class="holiday-kicker">A STUDIO — IMPORTANT NOTICE</div>
+    <h2 id="holiday-title">年末年始の<br>お問い合わせ対応について</h2>
+    <div class="holiday-date">2026年12月28日（月）21:00 〜 2027年1月3日（日）</div>
+    <p id="holiday-description">いつもAスタジオをご利用いただき、ありがとうございます。</p>
+    <p>年内のお問い合わせ受付は、<strong>2026年12月28日（月）21:00</strong>をもちまして終了いたします。</p>
+    <p>休止期間中は、お問い合わせの受付および返信対応を休止いたします。<strong>2027年1月4日（月）</strong>より受付を再開いたします。</p>
+    <p class="holiday-note">ご不便をおかけいたしますが、ご理解のほどよろしくお願いいたします。</p>
+    <button class="holiday-confirm" type="button" id="holiday-confirm">確認しました</button>
+  </div>
+</div>
 
 <div class="install-overlay" id="install-choice" role="dialog" aria-modal="true" aria-labelledby="install-title">
   <div class="install-dialog">
@@ -86,6 +114,17 @@ function updateContactAvailability(){
   }
 }
 updateContactAvailability();
+const holidayNotice=document.querySelector('#holiday-notice');
+const holidayConfirm=document.querySelector('#holiday-confirm');
+const holidayNoticeStart=new Date('2026-12-17T00:00:00+09:00');
+const holidayNoticeEnd=new Date('2027-01-04T00:00:00+09:00');
+let holidayNoticeClosed=false;
+function closeHolidayNotice(){holidayNotice.classList.remove('is-visible');holidayNoticeClosed=true;}
+holidayConfirm.addEventListener('click',closeHolidayNotice);
+const holidayNow=new Date();
+if(holidayNow>=holidayNoticeStart&&holidayNow<holidayNoticeEnd){
+  window.setTimeout(()=>holidayNotice.classList.add('is-visible'),1400);
+}else{holidayNoticeClosed=true;}
 const installOverlay=document.querySelector('#install-choice');
 const installYes=document.querySelector('#install-yes');
 const installNo=document.querySelector('#install-no');
@@ -102,7 +141,8 @@ function isAppInstalled(){const modes=['standalone','minimal-ui','fullscreen','w
 function markAsInstalled(){try{localStorage.setItem(installedMarker,'1');localStorage.setItem(installKey,'hidden')}catch(error){}}
 async function shouldShowInstallPrompt(){if(isAppInstalled()){markAsInstalled();return false}try{if(localStorage.getItem(installedMarker)==='1'||localStorage.getItem(installKey)==='hidden')return false}catch(error){}if(navigator.getInstalledRelatedApps){try{const apps=await navigator.getInstalledRelatedApps();if(Array.isArray(apps)&&apps.length){markAsInstalled();return false}}catch(error){}}return true}
 window.addEventListener('appinstalled',()=>{markAsInstalled();closeInstallChoice()});
-window.setTimeout(async()=>{if(await shouldShowInstallPrompt())installOverlay.classList.add('is-visible')},1500);
+async function showInstallPromptWhenReady(){if(!holidayNoticeClosed){window.setTimeout(showInstallPromptWhenReady,300);return;}if(await shouldShowInstallPrompt())installOverlay.classList.add('is-visible');}
+window.setTimeout(showInstallPromptWhenReady,1600);
 installNo.addEventListener('click',rememberInstallChoice);
 installYes.addEventListener('click',async()=>{
   if(deferredInstallPrompt){
