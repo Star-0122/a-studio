@@ -1,9 +1,10 @@
-const CACHE_NAME = "a-studio-shell-v8";
+const CACHE_NAME = "a-studio-shell-v9";
 const OWN_CACHE_PREFIX = "a-studio-";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./details.html",
+  "./memoru.html",
   "./manifest.json",
   "./maintenance.js",
   "./assets/a-studio-logo.webp",
