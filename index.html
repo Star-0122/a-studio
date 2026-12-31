@@ -189,10 +189,9 @@ const newYearClose=document.querySelector('#newyear-close');
 let newYearNoticeClosed=true;
 const newYearStart=new Date('2027-01-01T00:00:00+09:00');
 const newYearEnd=new Date('2027-01-04T00:00:00+09:00');
-const forceNewYearPreview=new URLSearchParams(window.location.search).get('newyear-preview')==='1';
 function closeNewYearNotice(){newYearNotice.classList.remove('is-visible');newYearNoticeClosed=true;}
 newYearClose.addEventListener('click',closeNewYearNotice);
-function closeHolidayNotice(){holidayNotice.classList.remove('is-visible');holidayNoticeClosed=true;const now=new Date();if(forceNewYearPreview||(now>=newYearStart&&now<newYearEnd)){let alreadyShown=false;if(!forceNewYearPreview){try{alreadyShown=sessionStorage.getItem('aStudioNewYear2027Shown')==='1';if(!alreadyShown)sessionStorage.setItem('aStudioNewYear2027Shown','1')}catch(error){}}if(!alreadyShown){newYearNoticeClosed=false;window.setTimeout(()=>newYearNotice.classList.add('is-visible'),420);}}}
+function closeHolidayNotice(){holidayNotice.classList.remove('is-visible');holidayNoticeClosed=true;const now=new Date();if(now>=newYearStart&&now<newYearEnd){let alreadyShown=false;try{alreadyShown=sessionStorage.getItem('aStudioNewYear2027Shown')==='1';if(!alreadyShown)sessionStorage.setItem('aStudioNewYear2027Shown','1')}catch(error){}if(!alreadyShown){newYearNoticeClosed=false;window.setTimeout(()=>newYearNotice.classList.add('is-visible'),420);}}}
 holidayConfirm.addEventListener('click',closeHolidayNotice);
 const holidayNow=new Date();
 if(holidayNow>=holidayNoticeStart&&holidayNow<holidayNoticeEnd){
