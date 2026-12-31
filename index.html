@@ -60,6 +60,29 @@
 .contact-panel #contact-link.is-disabled{display:inline-block;background:#b9b2a8;color:#fff;cursor:not-allowed;pointer-events:none}
 .contact-mobile-break{display:none}
 @media(max-width:520px){.contact-section{padding:48px 0}.contact-panel{padding:25px 18px;border-radius:20px}.contact-holiday-card{padding:18px 16px}.contact-dates strong{font-size:12px}.contact-mobile-break{display:block}}
+
+/* 2027年 新年限定・メモルのごあいさつ */
+.newyear-overlay{position:fixed;inset:0;z-index:1400;display:none;place-items:center;padding:18px;background:rgba(48,42,36,.76);backdrop-filter:blur(7px)}
+.newyear-overlay.is-visible{display:grid}
+.newyear-dialog{position:relative;overflow:hidden;width:min(680px,100%);max-height:90vh;overflow-y:auto;padding:clamp(26px,5vw,48px);border:1px solid #e8d8b8;border-radius:26px;background:linear-gradient(155deg,#fffdf8 0%,#f8f0e3 100%);text-align:center;box-shadow:0 26px 80px #17120d55;animation:newyear-in .5s cubic-bezier(.2,.75,.25,1) both}
+.newyear-dialog:before,.newyear-dialog:after{content:"✦  ✧  ✦";position:absolute;color:#c5a36e;letter-spacing:18px;font-size:16px;opacity:.65;animation:newyear-sparkle 3s ease-in-out infinite}
+.newyear-dialog:before{top:18px;left:18px}.newyear-dialog:after{right:12px;bottom:15px}
+.newyear-kicker{font-size:10px;letter-spacing:.24em;color:#a48658;font-weight:700}
+.newyear-dialog h2{margin:8px 0 4px;font:500 clamp(30px,6vw,44px)/1.4 "Yu Mincho",serif;letter-spacing:.12em;color:#55483b}
+.newyear-subtitle{font-size:12px;letter-spacing:.16em;color:#9a8060}
+.newyear-main{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px auto 10px;max-width:470px}
+.newyear-main img{width:clamp(118px,25vw,170px);height:180px;object-fit:contain;filter:drop-shadow(0 8px 14px #76685a25);animation:newyear-float 3.4s ease-in-out infinite}
+.newyear-copy{max-width:250px;text-align:left;font-size:13px;line-height:2;color:#7d7061}
+.newyear-copy strong{display:block;margin-bottom:5px;color:#574b3e;font:500 18px "Yu Mincho",serif}
+.newyear-deco{font-size:24px;letter-spacing:.35em;color:#b18c59;margin:4px 0 12px}
+.newyear-close{min-width:190px;border:0;border-radius:99px;padding:13px 26px;background:#51483f;color:white;font:inherit;font-size:13px;cursor:pointer;transition:transform .2s,background .2s}
+.newyear-close:hover{background:#6b5d4e;transform:translateY(-2px)}
+@keyframes newyear-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes newyear-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes newyear-sparkle{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.85;transform:scale(1.08)}}
+@media(max-width:520px){.newyear-dialog{padding:30px 20px;border-radius:22px}.newyear-main{gap:8px}.newyear-main img{width:116px;height:145px}.newyear-copy{font-size:11px}.newyear-copy strong{font-size:16px}.newyear-close{width:100%}}
+@media(prefers-reduced-motion:reduce){.newyear-dialog,.newyear-main img,.newyear-dialog:before,.newyear-dialog:after{animation:none}.newyear-close{transition:none}}
+
 </style></head><body>
 <div class="splash" id="splash" role="status" aria-label="Aスタジオ 起動中"><div class="splash-inner"><img class="splash-logo" src="assets/a-studio-logo.webp" alt="Aスタジオ"><div class="splash-name">Aスタジオ</div><div class="splash-tagline">あの日の笑顔を、いつまでも。</div><div class="splash-loader" aria-hidden="true"></div></div></div>
 
@@ -74,6 +97,21 @@
     <p>休止期間中は、お問い合わせの受付および返信対応を休止いたします。<strong>2027年1月4日（月）</strong>より受付を再開いたします。</p>
     <p class="holiday-note">ご不便をおかけいたしますが、ご理解のほどよろしくお願いいたします。</p>
     <button class="holiday-confirm" type="button" id="holiday-confirm">確認しました</button>
+  </div>
+</div>
+
+
+<div class="newyear-overlay" id="newyear-notice" role="dialog" aria-modal="true" aria-labelledby="newyear-title">
+  <div class="newyear-dialog">
+    <div class="newyear-kicker">A STUDIO — NEW YEAR 2027</div>
+    <h2 id="newyear-title">あけまして<br>おめでとう！</h2>
+    <div class="newyear-subtitle">HAPPY NEW YEAR</div>
+    <div class="newyear-main">
+      <img src="memoru-boy.png" alt="Aスタジオのマスコットキャラクター メモル">
+      <div class="newyear-copy"><strong>みんな、あけましておめでとう！</strong>昨年もAスタジオを見に来てくれてありがとう！今年も、たくさんの素敵な思い出を一緒に見つけていこうね。</div>
+    </div>
+    <div class="newyear-deco" aria-hidden="true">✿　🎍　✿</div>
+    <button class="newyear-close" type="button" id="newyear-close">Aスタジオを楽しむ</button>
   </div>
 </div>
 
@@ -146,7 +184,14 @@ const holidayConfirm=document.querySelector('#holiday-confirm');
 const holidayNoticeStart=new Date('2026-12-17T00:00:00+09:00');
 const holidayNoticeEnd=new Date('2027-01-04T00:00:00+09:00');
 let holidayNoticeClosed=false;
-function closeHolidayNotice(){holidayNotice.classList.remove('is-visible');holidayNoticeClosed=true;}
+const newYearNotice=document.querySelector('#newyear-notice');
+const newYearClose=document.querySelector('#newyear-close');
+let newYearNoticeClosed=true;
+const newYearStart=new Date('2027-01-01T00:00:00+09:00');
+const newYearEnd=new Date('2027-01-04T00:00:00+09:00');
+function closeNewYearNotice(){newYearNotice.classList.remove('is-visible');newYearNoticeClosed=true;}
+newYearClose.addEventListener('click',closeNewYearNotice);
+function closeHolidayNotice(){holidayNotice.classList.remove('is-visible');holidayNoticeClosed=true;const now=new Date();if(now>=newYearStart&&now<newYearEnd){let alreadyShown=false;try{alreadyShown=sessionStorage.getItem('aStudioNewYear2027Shown')==='1';if(!alreadyShown)sessionStorage.setItem('aStudioNewYear2027Shown','1')}catch(error){}if(!alreadyShown){newYearNoticeClosed=false;window.setTimeout(()=>newYearNotice.classList.add('is-visible'),420);}}}
 holidayConfirm.addEventListener('click',closeHolidayNotice);
 const holidayNow=new Date();
 if(holidayNow>=holidayNoticeStart&&holidayNow<holidayNoticeEnd){
@@ -168,7 +213,7 @@ function isAppInstalled(){const modes=['standalone','minimal-ui','fullscreen','w
 function markAsInstalled(){try{localStorage.setItem(installedMarker,'1');localStorage.setItem(installKey,'hidden')}catch(error){}}
 async function shouldShowInstallPrompt(){if(isAppInstalled()){markAsInstalled();return false}try{if(localStorage.getItem(installedMarker)==='1'||localStorage.getItem(installKey)==='hidden')return false}catch(error){}if(navigator.getInstalledRelatedApps){try{const apps=await navigator.getInstalledRelatedApps();if(Array.isArray(apps)&&apps.length){markAsInstalled();return false}}catch(error){}}return true}
 window.addEventListener('appinstalled',()=>{markAsInstalled();closeInstallChoice()});
-async function showInstallPromptWhenReady(){if(!holidayNoticeClosed){window.setTimeout(showInstallPromptWhenReady,300);return;}if(await shouldShowInstallPrompt())installOverlay.classList.add('is-visible');}
+async function showInstallPromptWhenReady(){if(!holidayNoticeClosed||!newYearNoticeClosed){window.setTimeout(showInstallPromptWhenReady,300);return;}if(await shouldShowInstallPrompt())installOverlay.classList.add('is-visible');}
 window.setTimeout(showInstallPromptWhenReady,1600);
 installNo.addEventListener('click',rememberInstallChoice);
 installYes.addEventListener('click',async()=>{
