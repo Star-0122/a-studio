@@ -1,4 +1,4 @@
-const CACHE_NAME = "a-studio-shell-v9";
+const CACHE_NAME = "a-studio-shell-v10";
 const OWN_CACHE_PREFIX = "a-studio-";
 const APP_SHELL = [
   "./",
